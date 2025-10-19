@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Diwali Greeting</title>
+    <style>
+        :root {
+            --bg1: #0a2b6b;
+            --bg2: #112a6a;
+            --accent: #a52bfc;
+            --neon1: #ff4da6;
+            --neon2: #6afff0;
+            background-image: url(r.jpg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+
+            /* Initially no background */
+            background: linear-gradient(180deg, #0a2b6b, #112a6a);
+            position: relative;
+        }
+
+        /* Show background only after door opens (celebration visible) */
+        .celebration-visible {
+            background: url('r.jpg') center center / cover no-repeat;
+        }
+
+        /* Optional: light overlay so lights are visible */
+        .celebration-visible::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Stage content above overlay */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* HOUSE VIEW - centered */
+        .house-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            transition: opacity .8s ease, transform .9s ease;
+            z-index: 5;
+        }
+
+        /* When celebration visible, fade out house */
+        .celebration-visible .house-wrap {
+            opacity: 0;
+            transform: scale(.95);
+            pointer-events: none;
+        }
+
+        .house {
+            width: 320px;
+            height: 300px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: transform .6s ease;
+        }
+
+        .house .walls {
+            width: 220px;
+            height: 170px;
+            background: linear-gradient(180deg, #ffdca8, #ffc880);
+            border-radius: 6px;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .45), inset 0 -6px 12px rgba(0, 0, 0, .06);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 18px;
+        }
+
+        .house .roof {
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-bottom: 90px solid #b23b3b;
+            position: absolute;
+            top: -70px;
+            left: calc(50% - 140px);
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35));
+        }
+
+        /* Door */
+        .door {
+            width: 70px;
+            height: 110px;
+            background: linear-gradient(#0f16dd, #17d6a6);
+            border-radius: 6px;
+            box-shadow: inset 0 -6px 8px rgba(0, 0, 0, .4), 0 6px 12px rgba(0, 0, 0, .4);
+            position: relative;
+            transform-origin: left center;
+            transform: rotateY(0deg);
+            transition: transform 1s cubic-bezier(.2, .9, .3, 1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .door:after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #ffd966;
+            border-radius: 50%;
+            position: absolute;
+            right: 10px;
+            top: 45%;
+            box-shadow: 0 0 6px #ffd966;
+        }
+
+        /* Open door animation (rotate like hinge) */
+        .door.opening {
+            transform: rotateY(-110deg) translateX(-12px);
+            transition: transform 900ms cubic-bezier(.2, .9, .3, 1);
+        }
+
+        /* Small doormat and lights */
+        .doormat {
+            width: 120px;
+            height: 20px;
+            background: #8b5a2b;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .fairlights {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .bulb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 200, .6);
+            opacity: .95
+        }
+
+        .b1 {
+            background: #ff5c8a
+        }
+
+        .b2 {
+            background: #ffd166
+        }
+
+        .b3 {
+            background: #6afff0
+        }
+
+        .b4 {
+            background: #8ad2ff
+        }
+
+        .b5 {
+            background: #ff9f43
+        }
+
+        /* CELEBRATION VIEW */
+        .celebration {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            opacity: 0;
+            transform: scale(.98);
+            transition: opacity .9s ease .15s, transform .9s ease .15s;
+            pointer-events: none;
+            z-index: 4;
+            padding: 40px;
+        }
+
+        .celebration-visible .celebration {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            z-index: 20;
+        }
+
+        /* Neon heading */
+        .neon {
+            font-size: clamp(36px, 8vw, 96px);
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-transform: uppercase;
+            margin: 6px 0 18px 0;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .neon .word {
+            padding: 8px 14px;
+            border-radius: 8px;
+            transform: translateZ(0);
+        }
+
+        /* Neon glow and flicker */
+        .neon .word.happy {
+            color: var(--neon1);
+            text-shadow:
+                0 0 6px rgba(255, 77, 166, .8),
+                0 0 18px rgba(255, 77, 166, .6),
+                0 0 30px rgba(255, 77, 166, .3);
+            animation: neonFlicker 3.5s infinite;
+        }
+
+        .neon .word.diwali {
+            color: var(--neon2);
+            text-shadow:
+                0 0 6px rgba(106, 255, 240, .9),
+                0 0 18px rgba(106, 255, 240, .6),
+                0 0 30px rgba(106, 255, 240, .25);
+            animation: neonFlicker2 4s infinite;
+        }
+
+        @keyframes neonFlicker {
+
+            0%,
+            19%,
+            21%,
+            23%,
+            25%,
+            54%,
+            100% {
+                text-shadow: 0 0 6px rgba(255, 77, 166, .95), 0 0 18px rgba(255, 77, 166, .6), 0 0 30px rgba(255, 77, 166, .25);
+                opacity: 1
+            }
+
+            20% {
+                text-shadow: none;
+                opacity: .85
+            }
+
+            24% {
+                text-shadow: 0 0 3px rgba(255, 77, 166, .25);
+                opacity: .9
+            }
+        }
+
+        @keyframes neonFlicker2 {
+
+            0%,
+            19%,
+            21%,
+            23%,
+            25%,
+            54%,
+            100% {
+                text-shadow: 0 0 8px rgba(106, 255, 240, .95), 0 0 20px rgba(106, 255, 240, .6), 0 0 36px rgba(106, 255, 240, .18);
+                opacity: 1
+            }
+
+            20% {
+                text-shadow: none;
+                opacity: .85
+            }
+
+            24% {
+                text-shadow: 0 0 3px rgba(106, 255, 240, .25);
+                opacity: .9
+            }
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: rgba(255, 255, 255, .9);
+            margin-bottom: 18px;
+            text-align: center;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6));
+        }
+
+        .controls {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #ff6b6b, #ff416c);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 0;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+            transform: translateZ(0);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(180deg, #5be7a2, #08a46b);
+        }
+
+        /* Quotes box */
+        .quotes {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, .25);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 999px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        /* canvas on background for fireworks */
+        canvas#fwk {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 2;
+        }
+
+        /* small helper for mobile hint */
+        .hint {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            color: rgba(255, 255, 255, .85);
+            font-size: 14px;
+            z-index: 30;
+        }
+
+        /* accessibility: focus styles */
+        .door:focus {
+            outline: 3px solid rgba(255, 221, 102, .3);
+            outline-offset: 4px
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(255, 255, 255, .12);
+            outline-offset: 3px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stage" id="stage">
+        <div class="hint"></div>
+
+        <!-- fireworks canvas (behind celebration) -->
+        <canvas id="fwk"></canvas>
+
+        <!-- initial house view -->
+        <div class="house-wrap" id="houseWrap">
+            <div style="position:relative;">
+                <div class="fairlights" aria-hidden="true">
+                    <div class="bulb b1"></div>
+                    <div class="bulb b2"></div>
+                    <div class="bulb b3"></div>
+                    <div class="bulb b4"></div>
+                    <div class="bulb b5"></div>
+                </div>
+
+                <div class="house" role="img" aria-label="House with closed door">
+                    <div class="roof"></div>
+                    <div class="walls">
+                        <div class="door" id="door" tabindex="0" title="Click to open">
+                            <!-- door content -->
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:center;margin-top:10px;">
+                    <div class="doormat"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- celebration view (hidden until door opens) -->
+        <div class="celebration" id="celebration">
+
+    
+
+            <!-- Make sure to include Google Font in <head> -->
+            <div class="neon" role="heading" aria-level="1">
+                <div class="word happy">Happy</div>
+                <div class="word diwali">Diwali! <span style="font-size:0.7em;margin-left:6px;">🎆✨</span></div>
+            </div>
+            <div class="subtitle">Wishing you light, love and sparkling moments.</div>
+
+            <div class="controls" role="group" aria-label="Controls">
+                <button class="btn" id="fireNow">CLICK NOW</button>
+                <button class="btn secondary" id="toggleMusic"><a href="https://youtube.com/shorts/y6d6_uxNgnA?si=PFdLR8UVorNiuSgK" style="text-decoration: none;color: white; ">PLAY NOW</a></button>
+            </div>
+
+            <div style="height:40px"></div>
+        </div>
+
+        <div class="quotes" id="quotesBox" aria-live="polite">Welcome! Enjoy the lights ✨</div>
+    </div>
+
+    <script>
+        /* GitHub Copilot: Self-contained Diwali page with door, fireworks, neon, and music */
+
+        /* --- Elements --- */
+        const door = document.getElementById('door');
+        const stage = document.getElementById('stage');
+        const celebration = document.getElementById('celebration');
+        const houseWrap = document.getElementById('houseWrap');
+        const fireNowBtn = document.getElementById('fireNow');
+        const toggleMusicBtn = document.getElementById('toggleMusic');
+        const quotesBox = document.getElementById('quotesBox');
+        const canvas = document.getElementById('fwk');
+        const ctx = canvas.getContext('2d');
+
+        /* Resize canvas to device pixel ratio */
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(canvas.clientWidth * dpr);
+            canvas.height = Math.floor(canvas.clientHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* --- Door interaction and transition --- */
+        let celebrationVisible = false;
+        door.addEventListener('click', handleOpen);
+        door.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpen(); } });
+
+        function handleOpen() {
+            if (celebrationVisible) return;
+            // animate door open
+            door.classList.add('opening', 'opened');
+            // small bells of light / flicker by animating bulbs: pulse the bulbs
+            document.documentElement.style.setProperty('--bulb-scale', '1.15');
+
+            // Start music and reveal celebration after door "opens"
+            // Wait for the transition to finish (~900ms). Use setTimeout as fallback.
+            setTimeout(() => {
+                showCelebration();
+                startMusic();
+                celebrationVisible = true;
+            }, 900);
+        }
+
+        function showCelebration() {
+            document.body.classList.add('celebration-visible');
+        }
+
+        /* --- Simple WebAudio festive tune (no external files) --- */
+        let audioCtx, masterGain, musicPlaying = false, musicInterval = null;
+
+        function createAudio() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.12;
+            masterGain.connect(audioCtx.destination);
+        }
+
+        /* Play a cheerful looped melody using oscillators */
+        function playTune() {
+            if (!audioCtx) createAudio();
+            if (musicPlaying) return;
+            musicPlaying = true;
+
+            const notes = [523.25, 659.25, 784, 880, 784, 659.25, 523.25, 392]; // C5,G5 etc (simple motif)
+            let i = 0;
+            function schedule() {
+                if (!musicPlaying) return;
+                const t0 = audioCtx.currentTime;
+                // We'll schedule a bar of short notes
+                for (let j = 0; j < notes.length; j++) {
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = (j % 3 === 0) ? 'sawtooth' : 'triangle';
+                    osc.frequency.value = notes[(i + j) % notes.length];
+                    g.gain.value = 0;
+                    osc.connect(g); g.connect(masterGain);
+                    const start = t0 + j * 0.18;
+                    const dur = 0.16;
+                    g.gain.setValueAtTime(0, start);
+                    g.gain.linearRampToValueAtTime(0.14, start + 0.01);
+                    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+                    osc.start(start);
+                    osc.stop(start + dur + 0.02);
+                }
+                i += 1;
+                musicInterval = setTimeout(schedule, notes.length * 180);
+            }
+            schedule();
+        }
+
+        function stopTune() {
+            musicPlaying = false;
+            if (musicInterval) { clearTimeout(musicInterval); musicInterval = null; }
+        }
+
+        /* Start music (called after user interaction) */
+        function startMusic() {
+            // Resume context if suspended (some browsers require)
+            if (!audioCtx) createAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            playTune();
+        }
+
+        toggleMusicBtn.addEventListener('click', () => {
+            if (!audioCtx) createAudio();
+            if (!musicPlaying) playTune();
+            else stopTune();
+        });
+
+        /* --- Quotes rotation --- */
+        const quotes = [
+            "May your life be as bright as the Diwali diyas ✨🪔",
+            "Light over darkness, joy over sorrow — Happy Diwali! 🎉",
+            "Sparkle, shine, and celebrate — it's festival time! 🎆",
+            "Wishing you prosperity and good vibes only. 💛",
+            "Eat sweets, burst lights, enjoy the nights! 🍬🎇",
+            "Let kindness light your way this Diwali. 🌟",
+            "May your home be filled with love and laughter. 🏡❤️",
+            "Send a spark of hope to someone today ✨😊"
+        ];
+        let qIndex = 0;
+        function showNextQuote() {
+            quotesBox.style.opacity = 0;
+            setTimeout(() => {
+                quotesBox.textContent = quotes[qIndex];
+                quotesBox.style.opacity = 1;
+                qIndex = (qIndex + 1) % quotes.length;
+            }, 400);
+        }
+        // Start rotating quotes only when celebration visible
+        let quoteTimer = null;
+        function startQuotes() {
+            if (quoteTimer) return;
+            showNextQuote();
+            quoteTimer = setInterval(showNextQuote, 4200);
+        }
+        function stopQuotes() {
+            if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
+        }
+        document.body.addEventListener('transitionstart', function (e) {
+            // when celebration becomes visible, start quotes
+            if (document.body.classList.contains('celebration-visible')) startQuotes();
+        });
+        /* Also start when we set it manually after door opens */
+        const originalShowCelebration = showCelebration;
+        showCelebration = function () {
+            originalShowCelebration();
+            startQuotes();
+        };
+
+        /* --- Fireworks engine (simple particle bursts) --- */
+        const particles = [];
+        const gravity = 0.08;
+
+        function rand(min, max) { return Math.random() * (max - min) + min; }
+
+        function makeBurst(x, y, count, colors, strength = 4) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = rand(strength * 0.6, strength * 1.6);
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: rand(50, 110),
+                    age: 0,
+                    size: rand(1.2, 3.8),
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        /* Random periodic fireworks */
+        let autoFireInterval = null;
+        function startAutoFireworks() {
+            if (autoFireInterval) return;
+            autoFireInterval = setInterval(() => {
+                const x = rand(0.1 * canvas.clientWidth, 0.9 * canvas.clientWidth);
+                const y = rand(0.1 * canvas.clientHeight, 0.6 * canvas.clientHeight);
+                const colors = ['#ff4da6', '#ffd166', '#6afff0', '#8ad2ff', '#ff9f43', '#fff3b0'];
+                makeBurst(x, y, 30 + Math.floor(Math.random() * 40), colors, 4.4);
+            }, 1200);
+        }
+        function stopAutoFireworks() {
+            if (autoFireInterval) { clearInterval(autoFireInterval); autoFireInterval = null; }
+        }
+
+        /* Manual fire now */
+        fireNowBtn.addEventListener('click', () => {
+            // create multiple bursts
+            for (let i = 0; i < 6; i++) {
+                const x = rand(0.1 * canvas.clientWidth, 0.9 * canvas.clientWidth);
+                const y = rand(0.1 * canvas.clientHeight, 0.7 * canvas.clientHeight);
+                const colors = ['#ff4da6', '#ffd166', '#6afff0', '#8ad2ff', '#ff9f43', '#fff3b0'];
+                makeBurst(x, y, 40 + Math.floor(Math.random() * 80), colors, 5 + Math.random() * 3);
+            }
+        });
+
+        /* Animation loop */
+        function tick() {
+            requestAnimationFrame(tick);
+            // clear with small trail
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+            ctx.globalCompositeOperation = 'lighter';
+
+            // draw particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += gravity * (p.size * 0.08);
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.998;
+                p.vy *= 0.998;
+                p.age++;
+                const lifeRatio = 1 - p.age / p.life;
+
+                if (lifeRatio <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 6);
+                grad.addColorStop(0, p.color);
+                grad.addColorStop(0.6, p.color + '88');
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.arc(p.x, p.y, p.size * 6 * lifeRatio, 0, Math.PI * 2);
+                ctx.fill();
+
+                // tiny bright center
+                ctx.beginPath();
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0.1, lifeRatio);
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.globalAlpha = 1;
+            }
+
+            // subtle stars background when celebration visible
+            if (document.body.classList.contains('celebration-visible')) {
+                const w = canvas.clientWidth, h = canvas.clientHeight;
+                const s = Math.floor(Math.random() * 1.5);
+                if (s === 0) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+                    const sx = Math.random() * w, sy = Math.random() * h;
+                    ctx.fillRect(sx, sy, 1.5, 1.5);
+                }
+            }
+        }
+        tick();
+
+        /* Start automatic fireworks after celebration visible */
+        const observer = new MutationObserver(muts => {
+            muts.forEach(m => {
+                if (m.attributeName === 'class') {
+                    if (document.body.classList.contains('celebration-visible')) {
+                        startAutoFireworks();
+                    } else {
+                        stopAutoFireworks();
+                    }
+                }
+            });
+        });
+        observer.observe(document.body, { attributes: true });
+
+        /* Keep house visible until door clicked (already ensured) */
+        /* Improve accessibility: if user clicks elsewhere, do nothing */
+
+        /* Make sure canvas fills area for coordinates used */
+        function canvasSetSize() {
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            resizeCanvas();
+        }
+        window.addEventListener('resize', canvasSetSize);
+        canvasSetSize();
+
+        /* Keyboard shortcut: space triggers FIRE NOW when celebration is visible */
+        window.addEventListener('keydown', (e) => {
+            if ((e.key === ' ' || e.key === 'Spacebar') && document.body.classList.contains('celebration-visible')) {
+                e.preventDefault();
+                fireNowBtn.click();
+            }
+        });
+
+        /* Friendly fallback: auto-start celebration if user never clicks within 20s (optional) */
+        let autoStartTimer = setTimeout(() => {
+            if (!celebrationVisible) {
+                // light nudge: animate a pulse on door
+                door.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-6deg)' }, { transform: 'rotateY(0deg)' }], { duration: 1800, iterations: 2 });
+            }
+        }, 8000);
+
+        /* Clean up audio on page unload */
+        window.addEventListener('pagehide', () => { stopTune(); if (audioCtx) audioCtx.close?.(); });
+
+    </script>
+</body>
+
+</html>
